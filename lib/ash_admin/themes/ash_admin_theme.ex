@@ -19,20 +19,20 @@ defmodule AshAdmin.Themes.AshAdminTheme do
   # Table wrapper - no styling to match original
   set :table_wrapper_class, "p-6 pb-0"
   # Main table with exact same classes as original Resource.Table
-  set :table_class, "rounded-t-lg my-5 px-6 w-full text-left"
+  set :table_class, "rounded-t-lg my-5 px-6 w-full text-left table-fixed"
   # Header styling - minimal to match original with better sort interaction
   set :thead_class, "text-left border-b-2 border-slate-200 dark:border-slate-700"
   set :header_row_class, ""
 
   set :th_class,
-      "cursor-pointer select-none py-2 pr-2 text-sm font-semibold text-slate-900 dark:text-slate-100 transition-colors"
+      "cursor-pointer select-none py-2 pr-4 text-sm font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap transition-colors"
 
   # Body styling - no extra classes
   set :tbody_class, ""
   # Row styling - exact border from original
   set :row_class, "border-b border-slate-200 dark:border-slate-700"
   # Cell styling - only padding from original
-  set :td_class, "py-3 text-slate-700 dark:text-slate-300"
+  set :td_class, "py-3 pr-4 text-sm text-slate-700 dark:text-slate-300"
   # Simple loading and error states
   set :loading_class, "text-center py-4 text-slate-500 dark:text-slate-400"
   set :empty_class, "text-center py-4 text-slate-500 dark:text-slate-400"

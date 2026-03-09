@@ -502,28 +502,93 @@ defmodule AshAdmin.Components.Resource.DataTable do
     AshPhoenix.Form.validate(form, new_params)
   end
 
-  # Field rendering - delegate to existing Table component logic
+  # Field rendering - delegate to existing Table component logic with smart formatting
   defp render_field_value(record, field_name, assigns) do
     attribute = Ash.Resource.Info.field(assigns.resource, field_name)
     format_fields = AshAdmin.Resource.format_fields(assigns.resource)
     show_sensitive_fields = AshAdmin.Resource.show_sensitive_fields(assigns.resource)
 
     if attribute do
-      Table.render_attribute(
-        assigns.domain,
-        record,
-        attribute,
-        format_fields,
-        show_sensitive_fields,
-        assigns.actor,
-        nil
-      )
+      raw_value = Map.get(record, field_name)
+
+      rendered =
+        Table.render_attribute(
+          assigns.domain,
+          record,
+          attribute,
+          format_fields,
+          show_sensitive_fields,
+          assigns.actor,
+          nil
+        )
+
+      wrap_cell_value(rendered, raw_value, attribute, format_fields)
     else
       "..."
     end
   rescue
     _ ->
       "..."
+  end
+
+  # Wrap rendered values with truncation and smart formatting
+  defp wrap_cell_value(rendered, raw_value, attribute, format_fields) do
+    has_custom_format = format_fields && Keyword.has_key?(format_fields || [], attribute.name)
+
+    cond do
+      # If user provided a custom format, respect it but still truncate
+      has_custom_format ->
+        truncate_cell(rendered, to_string(raw_value || ""))
+
+      # Auto-format datetime types
+      datetime_type?(attribute.type) && is_struct(raw_value) ->
+        formatted = format_datetime(raw_value)
+        truncate_cell(formatted, to_string(raw_value))
+
+      # Auto-format UUIDs - show truncated with tooltip
+      attribute.type == Ash.Type.UUID && is_binary(raw_value) && byte_size(raw_value) > 8 ->
+        short = String.slice(raw_value, 0, 8) <> "..."
+        truncate_cell(short, raw_value)
+
+      # For long string values, add truncation with tooltip
+      is_binary(raw_value) && String.length(raw_value) > 50 ->
+        truncate_cell(rendered, raw_value)
+
+      true ->
+        rendered
+    end
+  end
+
+  @datetime_types [
+    Ash.Type.DateTime,
+    Ash.Type.UtcDatetime,
+    Ash.Type.UtcDatetimeUsec,
+    Ash.Type.NaiveDatetime
+  ]
+
+  defp datetime_type?(type) do
+    type in @datetime_types ||
+      (Ash.Type.NewType.new_type?(type) && Ash.Type.NewType.subtype_of(type) in @datetime_types)
+  end
+
+  defp format_datetime(%DateTime{} = dt) do
+    Calendar.strftime(dt, "%b %-d, %Y %-I:%M %p")
+  end
+
+  defp format_datetime(%NaiveDateTime{} = dt) do
+    Calendar.strftime(dt, "%b %-d, %Y %-I:%M %p")
+  end
+
+  defp format_datetime(other), do: to_string(other)
+
+  defp truncate_cell(display, full_value) do
+    assigns = %{display: display, full_value: full_value}
+
+    ~H"""
+    <span title={@full_value} class="block max-w-xs truncate">
+      {@display}
+    </span>
+    """
   end
 
   # Check if a field should be sortable

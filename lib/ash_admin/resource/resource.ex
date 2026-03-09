@@ -168,7 +168,106 @@ defmodule AshAdmin.Resource do
 
   def table_columns(resource) do
     Spark.Dsl.Extension.get_opt(resource, [:admin], :table_columns, nil, true) ||
-      Enum.map(Ash.Resource.Info.attributes(resource), & &1.name)
+      default_table_columns(resource)
+  end
+
+  @doc """
+  Returns the display field for a resource — the field most representative of a record.
+
+  Uses the configured `label_field` if set, otherwise auto-detects by looking for
+  common name-like attributes (name, title, subject, etc.), falling back to the
+  first non-primary-key attribute.
+  """
+  def display_field(resource) do
+    label_field(resource) || detect_display_field(resource)
+  end
+
+  @name_like_fields ~w(name title subject label display_name full_name username email
+                        first_name last_name slug)a
+
+  defp detect_display_field(resource) do
+    attributes = Ash.Resource.Info.attributes(resource)
+    pkey_fields = Ash.Resource.Info.primary_key(resource)
+    non_pkey = Enum.reject(attributes, fn attr -> attr.name in pkey_fields end)
+
+    # Try common name-like fields in priority order
+    found =
+      Enum.find_value(@name_like_fields, fn candidate ->
+        Enum.find(non_pkey, fn attr -> attr.name == candidate end)
+      end)
+
+    case found do
+      %{name: name} -> name
+      nil ->
+        # Fall back to first non-pkey attribute
+        case non_pkey do
+          [first | _] -> first.name
+          [] -> List.first(pkey_fields)
+        end
+    end
+  end
+
+  @max_default_columns 7
+
+  defp default_table_columns(resource) do
+    attributes = Ash.Resource.Info.attributes(resource)
+    pkey_fields = Ash.Resource.Info.primary_key(resource)
+    display = display_field(resource)
+
+    # Start with non-UUID pkey fields
+    pkey_columns =
+      pkey_fields
+      |> Enum.reject(fn field ->
+        attr = Ash.Resource.Info.attribute(resource, field)
+        attr && attr.type == Ash.Type.UUID
+      end)
+
+    # The display field always comes first after any pkey
+    display_columns =
+      if display && display not in pkey_columns, do: [display], else: []
+
+    already_selected = pkey_columns ++ display_columns
+
+    # Score remaining attributes by usefulness
+    remaining =
+      attributes
+      |> Enum.reject(fn attr ->
+        attr.name in already_selected ||
+          attr.name in pkey_fields ||
+          skip_default_column?(attr)
+      end)
+      |> Enum.sort_by(&column_priority/1)
+      |> Enum.take(@max_default_columns - length(already_selected))
+      |> Enum.map(& &1.name)
+
+    pkey_columns ++ display_columns ++ remaining
+  end
+
+  defp skip_default_column?(attr) do
+    attr.type == Ash.Type.Binary ||
+      attr.sensitive? ||
+      attr.name in [:inserted_at, :updated_at]
+  end
+
+  # Lower score = higher priority
+  defp column_priority(attr) do
+    name = to_string(attr.name)
+
+    cond do
+      name in ~w(name title subject label email username) -> 0
+      String.ends_with?(name, "_name") || String.ends_with?(name, "_title") -> 1
+      attr.type == Ash.Type.Atom -> 2
+      attr.type == Ash.Type.String && not long_text_field?(name) -> 3
+      attr.type == Ash.Type.Boolean -> 4
+      attr.type in [Ash.Type.Integer, Ash.Type.Float, Ash.Type.Decimal] -> 5
+      attr.type == Ash.Type.Date -> 6
+      attr.type == Ash.Type.UUID -> 8
+      true -> 9
+    end
+  end
+
+  defp long_text_field?(name) do
+    name in ~w(description body content notes bio summary html markdown)
   end
 
   def format_fields(resource) do
