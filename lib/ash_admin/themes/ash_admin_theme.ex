@@ -19,7 +19,7 @@ defmodule AshAdmin.Themes.AshAdminTheme do
   # Table wrapper - no styling to match original
   set :table_wrapper_class, "p-6 pb-0"
   # Main table with exact same classes as original Resource.Table
-  set :table_class, "rounded-t-lg my-5 px-6 w-full text-left table-fixed"
+  set :table_class, "my-5 px-6 w-full text-left table-fixed"
   # Header styling - minimal to match original with better sort interaction
   set :thead_class, "text-left border-b-2 border-slate-200 dark:border-slate-700"
   set :header_row_class, ""

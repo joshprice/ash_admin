@@ -29,7 +29,7 @@ defmodule AshAdmin.Components.Resource.Table do
   def table(assigns) do
     ~H"""
     <div>
-      <table class="rounded-t-lg m-5 w-5/6 mx-auto text-left">
+      <table class="m-5 w-5/6 mx-auto text-left">
         <thead class="text-left border-b-2 border-slate-200 dark:border-slate-700">
           <th
             :for={attribute <- attributes(@resource, @attributes, @skip)}

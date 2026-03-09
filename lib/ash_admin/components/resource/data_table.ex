@@ -33,7 +33,7 @@ defmodule AshAdmin.Components.Resource.DataTable do
           class="mx-4 md:mx-16 mt-4 md:mt-10"
         >
           <div
-            class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden sm:rounded-md bg-white dark:bg-slate-900"
+            class="bg-white dark:bg-slate-900"
             style="max-width: 42rem;"
           >
             <div class="px-6 py-6">
@@ -83,8 +83,8 @@ defmodule AshAdmin.Components.Resource.DataTable do
           :if={@action.arguments == [] || @params["args"]}
           class="h-full overflow-auto mx-4 md:mx-16 mt-4 md:mt-10"
         >
-          <div class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-auto sm:rounded-md bg-white dark:bg-slate-900">
-            <div class="px-2">
+          <div class="bg-white dark:bg-slate-900">
+            <div class="px-2 overflow-x-auto">
               <div :if={@ash_query && @has_filters} class="px-6 pt-6">
                 <button
                   phx-click="toggle_filters"

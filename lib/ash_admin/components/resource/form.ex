@@ -111,7 +111,7 @@ defmodule AshAdmin.Components.Resource.Form do
 
   defp render_form(assigns) do
     ~H"""
-    <div class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden sm:rounded-md bg-white dark:bg-slate-900">
+    <div class="bg-white dark:bg-slate-900">
       <div
         :if={@form.source.submitted_once? && has_forbidden_error?(@form.source)}
         class="mx-4 mt-4 p-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-300 dark:border-rose-700 rounded-md"

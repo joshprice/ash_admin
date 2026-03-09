@@ -64,7 +64,7 @@ defmodule AshAdmin.Components.Resource.GenericAction do
         </div>
       <% else %>
         <div class="max-w-2xl mx-auto">
-          <div class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden sm:rounded-md bg-white dark:bg-slate-900">
+          <div class="bg-white dark:bg-slate-900">
             <div class="px-6 py-6">
               <.form
                 :let={form}
@@ -117,7 +117,7 @@ defmodule AshAdmin.Components.Resource.GenericAction do
           </div>
         <% {:ok, result} -> %>
           <div class="max-w-2xl mx-auto mt-6">
-            <div class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-auto sm:rounded-md bg-white dark:bg-slate-900 px-6 py-4">
+            <div class="bg-white dark:bg-slate-900 px-6 py-4">
               {render_value(assigns, result, @action.returns, @action.constraints)}
             </div>
           </div>

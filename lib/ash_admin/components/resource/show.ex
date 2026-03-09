@@ -49,7 +49,7 @@ defmodule AshAdmin.Components.Resource.Show do
     assigns = assign(assigns, record: record, resource: resource, title: title, buttons: buttons?)
 
     ~H"""
-    <div class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden sm:rounded-md bg-white dark:bg-slate-900">
+    <div class="bg-white dark:bg-slate-900">
       <h1 :if={@title} class="pt-2 pl-4 text-lg">{@title}</h1>
       <button
         :if={AshAdmin.Resource.actor?(@resource)}
@@ -94,7 +94,7 @@ defmodule AshAdmin.Components.Resource.Show do
     ~H"""
     <div
       :for={{calculation, calculation_form} <- @calculations}
-      class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden sm:rounded-md mb-2 bg-white dark:bg-slate-900"
+      class="mb-2 bg-white dark:bg-slate-900"
     >
       <div class="px-4 py-5 mt-2">
         <div>{to_name(calculation.name)}</div>
@@ -152,7 +152,7 @@ defmodule AshAdmin.Components.Resource.Show do
     ~H"""
     <div
       :for={relationship <- AshAdmin.Components.Resource.Form.relationships(@resource, :show)}
-      class="shadow-sm ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden sm:rounded-md mb-2 bg-white dark:bg-slate-900"
+      class="mb-2 bg-white dark:bg-slate-900"
     >
       <div class="px-4 py-5 mt-2">
         <div>
